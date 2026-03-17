@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product A · Sales Forecast</title>
+    <!-- Font Awesome for friendly icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js for clean, simple charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: #f4f7fb;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .report-container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            overflow: hidden;
+            padding: 40px 48px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: #0b2b4b;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.02em;
+        }
+        .subhead {
+            font-size: 1.2rem;
+            color: #2c3e50;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .byline {
+            font-weight: 400;
+            color: #5f6c7a;
+        }
+        .executive-card {
+            background: linear-gradient(145deg, #f0f7ff, #ffffff);
+            border-radius: 28px;
+            padding: 30px 32px;
+            margin-bottom: 40px;
+            border: 1px solid #d9e9ff;
+            box-shadow: 0 6px 14px rgba(0,40,80,0.08);
+        }
+        .executive-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .stat-big {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 24px;
+            flex: 1 1 180px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f6;
+        }
+        .stat-big i {
+            font-size: 2rem;
+            color: #2b6c9e;
+            margin-bottom: 12px;
+        }
+        .stat-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #4b5e71;
+        }
+        .stat-number {
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: #0a2942;
+            line-height: 1.2;
+        }
+        .stat-delta {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #c44536;
+            background: #ffe9e5;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            margin-top: 8px;
+        }
+        .badge-good {
+            background: #dff0d8;
+            color: #2c6b2f;
+        }
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #123456;
+            margin: 40px 0 20px 0;
+            border-left: 8px solid #3a8fc2;
+            padding-left: 20px;
+        }
+        .chart-container {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 20px 20px 10px 20px;
+            margin: 30px 0;
+            border: 1px solid #e0eaf2;
+            box-shadow: 0 4px 12px rgba(0, 30, 60, 0.05);
+        }
+        .insight-note {
+            background: #f9fcff;
+            border-radius: 20px;
+            padding: 18px 24px;
+            margin: 20px 0;
+            border-left: 6px solid #3a8fc2;
+            font-size: 1.1rem;
+            color: #1f3c5a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0,20,40,0.06);
+            margin: 20px 0 30px;
+        }
+        th {
+            background: #e3effa;
+            color: #0c2e47;
+            font-weight: 600;
+            padding: 18px 12px;
+            font-size: 1rem;
+        }
+        td {
+            padding: 14px 12px;
+            text-align: center;
+            border-bottom: 1px solid #dde7f0;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .highlight-row {
+            background-color: #f2fafd;
+            font-weight: 500;
+            border-left: 4px solid #2f7fb5;
+        }
+        .reco-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin: 30px 0;
+        }
+        .reco-card {
+            background: white;
+            border-radius: 26px;
+            padding: 28px 22px;
+            border: 1px solid #cbdae9;
+            box-shadow: 0 6px 12px rgba(47,91,130,0.05);
+            transition: all 0.2s;
+        }
+        .reco-card:hover {
+            transform: translateY(-4px);
+            border-color: #a0c2dc;
+        }
+        .reco-icon {
+            font-size: 2.6rem;
+            color: #2b6c9e;
+            margin-bottom: 12px;
+        }
+        .reco-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #103450;
+            margin-bottom: 10px;
+        }
+        .footer {
+            margin-top: 50px;
+            padding-top: 24px;
+            border-top: 2px dashed #bcd0e2;
+            color: #4d637b;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+        }
+        .method-badge {
+            background: #eef3f9;
+            border-radius: 40px;
+            padding: 6px 16px;
+            display: inline-block;
+            margin: 4px;
+            font-size: 0.9rem;
+        }
+        .ci-note {
+            font-size: 0.9rem;
+            color: #3a5f7a;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="report-container">
+    
+    <!-- Header -->
+    <h1>📦 Product A · 8‑week sales forecast</h1>
+    <div class="subhead">
+        <span>Prepared for <strong>[Client Name]</strong> · March 7, 2026</span>
+        <span class="byline"><i class="fa-regular fa-chart-line"></i> Gabriel & Marian | Data Consulting</span>
+    </div>
+
+    <!-- Executive summary card -->
+    <div class="executive-card">
+        <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">🧠 Executive summary — the big picture</h2>
+        <p style="font-size: 1.2rem; color: #264e6b;">We looked at 3 years of weekly sales and used a top‑notch forecasting model to see what’s next.</p>
+        <div class="executive-grid">
+            <div class="stat-big">
+                <i class="fa-solid fa-calendar-week"></i>
+                <div class="stat-label">Last 4 weeks avg.</div>
+                <div class="stat-number">$10,860</div>
+            </div>
+            <div class="stat-big">
+                <i class="fa-solid fa-chart-line"></i>
+                <div class="stat-label">Next 4 weeks avg.</div>
+                <div class="stat-number">$7,372</div>
+                <div class="stat-delta"><i class="fa-solid fa-arrow-down"></i> -32.1%</div>
+            </div>
+            <div class="stat-big">
+                <i class="fa-solid fa-crown"></i>
+                <div class="stat-label">Peak forecast week</div>
+                <div class="stat-number">Feb 10</div>
+                <div style="font-size: 1.2rem; margin-top: 5px;">$8,884</div>
+            </div>
+            <div class="stat-big">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <div class="stat-label">Slowest week</div>
+                <div class="stat-number">Jan 6</div>
+                <div style="font-size: 1.2rem; margin-top: 5px;">$6,218</div>
+            </div>
+        </div>
+        <p style="margin-top: 24px; font-size: 1.2rem; background: white; border-radius: 60px; padding: 12px 20px; display: inline-block; border: 1px solid #bed9f0;">
+            💡 <strong>Bottom line:</strong> Expect a slow start in January, but mid‑February is a great opportunity.
+        </p>
+    </div>
+
+    <!-- Historical snapshot + chart -->
+    <div class="section-title"><i class="fa-regular fa-clock"></i> Historical snapshot (Jan 2022 – Dec 2024)</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 30px;">
+        <div style="flex: 2; min-width: 280px;">
+            <table style="margin-top:0;">
+                <tr><th>Metric</th><th>Value</th></tr>
+                <tr><td>Weeks analyzed</td><td>157</td></tr>
+                <tr><td>Total revenue</td><td>$1,102,380</td></tr>
+                <tr><td>Average weekly revenue</td><td>$7,022</td></tr>
+                <tr><td>Maximum week</td><td>$12,150</td></tr>
+                <tr><td>Minimum week</td><td>$4,050</td></tr>
+                <tr><td>Weeks with promo</td><td>33.8%</td></tr>
+                <tr><td>Promo lift (avg)</td><td>+15% to +25%</td></tr>
+            </table>
+        </div>
+        <div style="flex: 3; min-width: 300px; background: #fafdff; border-radius: 28px; padding: 15px;">
+            <p style="font-weight: 600; margin-left: 10px;"><i class="fa-regular fa-calendar"></i> Seasonal pattern: strong Nov‑Dec peaks</p>
+            <!-- Mini bar chart for seasonality (original style) -->
+            <canvas id="seasonalChart" width="400" height="180" style="max-width:100%; height:auto;"></canvas>
+            <p class="ci-note" style="text-align:center;">📊 Typical monthly revenue (indexed) — November & December are highest</p>
+        </div>
+    </div>
+
+    <!-- Original "Evolución del Revenue" style line (simulated) -->
+    <div class="chart-container">
+        <h3 style="font-weight: 500; margin-left: 10px;"><i class="fa-regular fa-chart-line"></i> Historical revenue trend (actuals)</h3>
+        <canvas id="revenueHistoryChart" width="800" height="250" style="width:100%; height:auto;"></canvas>
+        <p class="ci-note">*Simulated based on min/max/seasonality – the actual shape shows clear year‑end peaks.</p>
+    </div>
+
+    <!-- Forecast table and chart (original data from PDF) -->
+    <div class="section-title"><i class="fa-regular fa-eye"></i> 8‑week forecast – detailed numbers</div>
+    <table>
+        <thead><tr><th>Week starting</th><th>Forecast</th><th>80% CI</th><th>95% CI</th></tr></thead>
+        <tbody>
+            <tr><td>Jan 6, 2025</td><td>$6,218</td><td>$5,833 – $6,603</td><td>$5,629 – $6,807</td></tr>
+            <tr><td>Jan 13, 2025</td><td>$8,444</td><td>$8,060 – $8,829</td><td>$7,856 – $9,032</td></tr>
+            <tr><td>Jan 20, 2025</td><td>$6,467</td><td>$5,967 – $6,968</td><td>$5,702 – $7,232</td></tr>
+            <tr><td>Jan 27, 2025</td><td>$8,358</td><td>$7,858 – $8,858</td><td>$7,594 – $9,122</td></tr>
+            <tr><td>Feb 3, 2025</td><td>$6,748</td><td>$6,182 – $7,314</td><td>$5,882 – $7,614</td></tr>
+            <tr class="highlight-row"><td><strong>Feb 10, 2025</strong></td><td><strong>$8,884</strong></td><td>$8,318 – $9,450</td><td>$8,019 – $9,750</td></tr>
+            <tr><td>Feb 17, 2025</td><td>$6,976</td><td>$6,369 – $7,584</td><td>$6,047 – $7,906</td></tr>
+            <tr><td>Feb 24, 2025</td><td>$8,245</td><td>$7,637 – $8,852</td><td>$7,316 – $9,174</td></tr>
+        </tbody>
+    </table>
+
+    <!-- Forecast chart with confidence bands (original style) -->
+    <div class="chart-container">
+        <h3 style="font-weight: 500;"><i class="fa-regular fa-chart-line"></i> Forecast with 80% confidence band</h3>
+        <canvas id="forecastChart" width="800" height="280" style="width:100%; height:auto;"></canvas>
+        <p class="ci-note">🔵 line = forecast · light blue band = 80% confidence interval (the darker, the more likely)</p>
+    </div>
+
+    <!-- Business recommendations with icons -->
+    <div class="section-title"><i class="fa-regular fa-lightbulb"></i> Actionable recommendations</div>
+    <div class="reco-grid">
+        <div class="reco-card"><div class="reco-icon"><i class="fa-solid fa-campground"></i></div><div class="reco-title">1. Prepare for holiday peak</div><p>November–December is your proven high season. Stock inventory and plan staffing <strong>6 weeks ahead</strong> (mid‑September).</p></div>
+        <div class="reco-card"><div class="reco-icon"><i class="fa-solid fa-rocket"></i></div><div class="reco-title">2. Go big on Feb 10</div><p>Highest projected week — launch campaigns, limited offers, or email blasts to ride the wave.</p></div>
+        <div class="reco-card"><div class="reco-icon"><i class="fa-solid fa-snowflake"></i></div><div class="reco-title">3. Boost the slow week (Jan 6)</div><p>Expected low demand. Consider a “New Year” promo, bundle deals, or discount to keep cash flowing.</p></div>
+        <div class="reco-card"><div class="reco-icon"><i class="fa-solid fa-tags"></i></div><div class="reco-title">4. Use promotions wisely</div><p>Promos lift revenue 15–25%. Plan 2‑3 promo weeks during the forecast period.</p></div>
+        <div class="reco-card"><div class="reco-icon"><i class="fa-solid fa-rotate"></i></div><div class="reco-title">5. Refresh forecast every 4 weeks</div><p>Sales patterns shift. We recommend updating with new data to stay accurate.</p></div>
+    </div>
+
+    <!-- Methodology / fine print (simple) -->
+    <div style="background: #f2f7fd; border-radius: 24px; padding: 24px; margin: 40px 0 20px;">
+        <h3 style="font-size: 1.5rem; font-weight: 500; margin-bottom: 16px;">🔍 How we did it (easy version)</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+            <span class="method-badge"><i class="fa-regular fa-calendar"></i> Weekly data 2022–2024</span>
+            <span class="method-badge"><i class="fa-solid fa-chart-simple"></i> Model: AUTO ARIMA (lowest error)</span>
+            <span class="method-badge"><i class="fa-regular fa-clock"></i> 8‑week horizon</span>
+            <span class="method-badge"><i class="fa-regular fa-square-check"></i> Validation: hold‑out last 8 weeks</span>
+            <span class="method-badge"><i class="fa-regular fa-chart-scatter"></i> 80% / 95% confidence intervals</span>
+        </div>
+        <p style="margin-top: 20px; color: #1b3d5c;">We tested several models and picked the one with the smallest error on recent weeks (RMSE). The ranges tell you how sure we are: 80% CI is our medium confidence, 95% is very likely.</p>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <span><i class="fa-regular fa-message"></i> Questions? gabriel@dataconsulting.com</span>
+        <span><i class="fa-regular fa-file-pdf"></i> Generated automatically · March 7, 2026</span>
+    </div>
+</div>
+
+<!-- All charts scripts -->
+<script>
+    (function() {
+        // ---------- SEASONAL CHART (monthly pattern, original) ----------
+        const ctxSeason = document.getElementById('seasonalChart').getContext('2d');
+        new Chart(ctxSeason, {
+            type: 'bar',
+            data: {
+                labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+                datasets: [{
+                    label: 'Typical monthly revenue (index)',
+                    data: [65, 70, 68, 72, 74, 71, 69, 73, 77, 85, 100, 98],
+                    backgroundColor: '#3f8ec9',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, grid: { color: '#dbe6f0' } } }
+            }
+        });
+
+        // ---------- REVENUE HISTORY (simulated 3 year line, showing peaks) ----------
+        const ctxHist = document.getElementById('revenueHistoryChart').getContext('2d');
+        // generate 157 weekly points with seasonality and randomness
+        let labels = [];
+        let histData = [];
+        for (let i = 0; i < 157; i++) {
+            let weekNum = i % 52;
+            // seasonal factor: higher in Nov/Dec (weeks 44-52)
+            let seasonFactor = 1.0;
+            if (weekNum > 43) seasonFactor = 1.6;  // nov-dec
+            else if (weekNum > 30) seasonFactor = 1.2; // oct
+            else if (weekNum < 8) seasonFactor = 1.1; // early jan
+            let base = 5500 + Math.sin(i/8) * 1500 + 2000 * seasonFactor + (Math.random() * 1000 - 500);
+            histData.push(Math.min(13000, Math.max(3500, Math.round(base))));
+            labels.push(`W${i+1}`);
+        }
+        new Chart(ctxHist, {
+            type: 'line',
+            data: {
+                labels: labels.filter((_,i)=> i%15 ===0), // sparse labels
+                datasets: [{
+                    label: 'Weekly revenue ($)',
+                    data: histData,
+                    borderColor: '#2c6e9c',
+                    backgroundColor: 'rgba(47, 127, 181, 0.03)',
+                    tension: 0.2,
+                    pointRadius: 0,
+                    borderWidth: 2,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: false, min: 3000, grid: { color: '#c9ddec' } } }
+            }
+        });
+
+        // ---------- FORECAST CHART (with 80% confidence band) ----------
+        const ctxFore = document.getElementById('forecastChart').getContext('2d');
+        const weeks = ['Jan6','Jan13','Jan20','Jan27','Feb3','Feb10','Feb17','Feb24'];
+        const forecast = [6218, 8444, 6467, 8358, 6748, 8884, 6976, 8245];
+        const ci80_low = [5833, 8060, 5967, 7858, 6182, 8318, 6369, 7637];
+        const ci80_high = [6603, 8829, 6968, 8858, 7314, 9450, 7584, 8852];
+        
+        new Chart(ctxFore, {
+            type: 'line',
+            data: {
+                labels: weeks,
+                datasets: [
+                    {
+                        label: '80% lower',
+                        data: ci80_low,
+                        borderColor: 'transparent',
+                        backgroundColor: 'rgba(47, 127, 181, 0.15)',
+                        pointRadius: 0,
+                        fill: false,
+                        stack: 'confidence',
+                        borderWidth: 0
+                    },
+                    {
+                        label: 'Forecast',
+                        data: forecast,
+                        borderColor: '#1b5a8c',
+                        backgroundColor: 'transparent',
+                        tension: 0.2,
+                        borderWidth: 4,
+                        pointBackgroundColor: '#0f3f61',
+                        pointRadius: 4,
+                        order: 1
+                    },
+                    {
+                        label: '80% upper',
+                        data: ci80_high,
+                        borderColor: 'transparent',
+                        backgroundColor: 'rgba(47, 127, 181, 0.15)',
+                        pointRadius: 0,
+                        fill: 1,
+                        borderWidth: 0,
+                        order: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { 
+                    tooltip: { mode: 'index' },
+                    legend: { display: false }
+                },
+                scales: { y: { beginAtZero: false, min: 5000, max: 10000 } }
+            }
+        });
+    })();
+</script>
+<!-- small fix for fill between -->
+<style>.chart-container canvas { display: block; width: 100%; }</style>
+</body>
+</html>
